@@ -1,0 +1,72 @@
+/* HERO SECTION */
+.hero {
+  background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+              url("https://images.unsplash.com/photo-1558611848-73f7eb4001a1");
+  background-size: cover;
+  background-position: center;
+  height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #fff;
+}
+
+.hero-content h1 {
+  font-size: 3rem;
+  font-weight: bold;
+}
+
+.hero-content p {
+  font-size: 1.2rem;
+}
+
+/* FEATURES */
+.features {
+  background-color: #c9a47e;
+  padding: 60px 20px;
+}
+
+/* FEATURE CARDS */
+.feature-card {
+  background: #fff;
+  padding: 25px;
+  border-radius: 12px;
+  height: 100%;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  transition: 0.3s;
+}
+
+.feature-card:hover {
+  transform: scale(1.05);
+}
+
+.feature-card h5 {
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+
+/* WHY SECTION */
+.why-section {
+  padding: 60px 20px;
+  background: #f9f4ee;
+}
+
+/* WORKOUT TYPES */
+.workout-types {
+  padding: 60px 20px;
+  background: #3a2a1a;
+  color: white;
+}
+
+.type-card {
+  background: #fff;
+  color: #000;
+  padding: 20px;
+  border-radius: 10px;
+  transition: 0.3s;
+}
+
+.type-card:hover {
+  transform: scale(1.05);
+}
