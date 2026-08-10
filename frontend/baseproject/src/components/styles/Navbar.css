@@ -1,0 +1,19 @@
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.navbar-logo {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffbf00;
+  color: #111;
+  border-radius: 7px;
+  font-weight: 800;
+  font-size: 16px;
+}

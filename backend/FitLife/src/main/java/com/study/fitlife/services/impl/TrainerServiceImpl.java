@@ -111,7 +111,7 @@ public class TrainerServiceImpl implements TrainerService {
     @Override
     public List<Trainer> getAllTrainers() {
 
-        return trainerRepository.findAll();
+        return trainerRepository.findByUserRole(Role.TRAINER);
     }
 
     @Override

@@ -3,6 +3,9 @@ package com.study.fitlife.controllers;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import com.study.fitlife.dtos.ForgotPasswordRequest;
+import com.study.fitlife.dtos.ResetPasswordRequest;
+
 import com.study.fitlife.dtos.LoginRequest;
 import com.study.fitlife.dtos.LoginResponse;
 import com.study.fitlife.dtos.RegisterRequest;
@@ -16,12 +19,40 @@ public class AuthController {
     private AuthService authService;
 
     @PostMapping("/register")
-    public String register(@RequestBody RegisterRequest request) {
+    public String register(
+            @RequestBody RegisterRequest request) {
+
         return authService.register(request);
     }
 
     @PostMapping("/login")
-    public LoginResponse login(@RequestBody LoginRequest request) {
+    public LoginResponse login(
+            @RequestBody LoginRequest request) {
+
         return authService.login(request);
+    }
+
+    @PostMapping("/logout/{userId}")
+    public String logout(
+            @PathVariable Long userId) {
+
+        authService.logout(userId);
+
+        return "Logout email sent successfully";
+    }
+    
+    @PostMapping("/forgot-password")
+    public String forgotPassword(
+            @RequestBody ForgotPasswordRequest request) {
+
+        return authService.forgotPassword(request);
+    }
+
+
+    @PostMapping("/reset-password")
+    public String resetPassword(
+            @RequestBody ResetPasswordRequest request) {
+
+        return authService.resetPassword(request);
     }
 }

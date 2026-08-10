@@ -31,7 +31,6 @@ public class MembershipServiceImpl implements MembershipService {
         membership.setGymAccess(dto.getGymAccess());
         membership.setTrainerSupport(dto.getTrainerSupport());
         membership.setDietPlan(dto.getDietPlan());
-        membership.setAiWorkoutRecommendation(dto.getAiWorkoutRecommendation());
         membership.setImageUrl(dto.getImageUrl());
 
         membership.setActive(dto.getActive() != null ? dto.getActive() : true);
@@ -78,7 +77,6 @@ public class MembershipServiceImpl implements MembershipService {
         membership.setGymAccess(dto.getGymAccess());
         membership.setTrainerSupport(dto.getTrainerSupport());
         membership.setDietPlan(dto.getDietPlan());
-        membership.setAiWorkoutRecommendation(dto.getAiWorkoutRecommendation());
         membership.setImageUrl(dto.getImageUrl());
 
         if (dto.getActive() != null) {
@@ -114,8 +112,6 @@ public class MembershipServiceImpl implements MembershipService {
         dto.setGymAccess(membership.getGymAccess());
         dto.setTrainerSupport(membership.getTrainerSupport());
         dto.setDietPlan(membership.getDietPlan());
-        dto.setAiWorkoutRecommendation(
-                membership.getAiWorkoutRecommendation());
         dto.setImageUrl(membership.getImageUrl());
         dto.setActive(membership.getActive());
 

@@ -11,4 +11,5 @@ import com.study.fitlife.entities.Payment;
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
     List<Payment> findByUserId(Long userId);
+    void deleteByUserId(Long userId);
 }

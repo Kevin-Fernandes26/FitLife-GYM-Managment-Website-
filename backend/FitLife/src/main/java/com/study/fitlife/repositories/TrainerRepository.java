@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import com.study.fitlife.entities.Trainer;
+import com.study.fitlife.enums.Role;
 import com.study.fitlife.enums.Specialization;
 
 @Repository
@@ -17,4 +18,6 @@ public interface TrainerRepository extends JpaRepository<Trainer, Long> {
     List<Trainer> findBySpecialization(Specialization specialization);
 
     List<Trainer> findByAvailableTrue();
+
+    List<Trainer> findByUserRole(Role role);
 }

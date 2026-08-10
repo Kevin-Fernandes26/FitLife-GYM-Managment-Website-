@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 
 import com.study.fitlife.dtos.WorkoutDto;
 import com.study.fitlife.services.WorkoutService;
+import com.study.fitlife.services.MembershipAccessService;
 
 @RestController
 @RequestMapping("/api/workouts")
@@ -15,6 +16,8 @@ public class WorkoutController {
 
     @Autowired
     private WorkoutService workoutService;
+    @Autowired
+    private MembershipAccessService membershipAccess;
 
     // Create workout
     @PostMapping
@@ -28,15 +31,20 @@ public class WorkoutController {
     // Get all workouts
     @GetMapping
     public ResponseEntity<List<WorkoutDto>> getAllWorkouts() {
+        membershipAccess.requireGymAccess();
+
+        System.out.println("Workout Controller HIT");
 
         return ResponseEntity.ok(
-                workoutService.getAllWorkouts());
+                workoutService.getAllWorkouts()
+        );
     }
 
     // Get workout by ID
     @GetMapping("/{id}")
     public ResponseEntity<WorkoutDto> getWorkoutById(
             @PathVariable Long id) {
+        membershipAccess.requireGymAccess();
 
         return ResponseEntity.ok(
                 workoutService.getWorkoutById(id));
@@ -49,6 +57,15 @@ public class WorkoutController {
 
         return ResponseEntity.ok(
                 workoutService.getWorkoutsByTrainer(trainerId));
+    }
+    
+    @GetMapping("/trainer/{trainerId}/available")
+    public ResponseEntity<List<WorkoutDto>> getAvailableWorkoutsForTrainer(
+            @PathVariable Long trainerId) {
+
+        return ResponseEntity.ok(
+                workoutService.getAvailableWorkoutsForTrainer(trainerId)
+        );
     }
 
     // Update workout
@@ -70,5 +87,11 @@ public class WorkoutController {
 
         return ResponseEntity.ok(
                 "Workout deleted successfully");
+    }
+    
+    @GetMapping("/today")
+    public ResponseEntity<WorkoutDto> getTodayWorkout() {
+        membershipAccess.requireGymAccess();
+        return ResponseEntity.ok(workoutService.getTodayWorkout());
     }
 }

@@ -48,4 +48,12 @@ public class UserController {
 
         return "User deleted successfully";
     }
+    
+    @PutMapping("/{id}/promote-admin")
+    public String promoteToAdmin(@PathVariable Long id) {
+
+        userService.promoteToAdmin(id);
+
+        return "User promoted to administrator successfully";
+    }
 }

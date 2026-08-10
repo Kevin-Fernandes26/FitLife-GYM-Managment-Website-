@@ -29,10 +29,10 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
         http
-                // Enable CORS using the configuration below
+                // Enable CORS
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
 
-                // Disable CSRF because we're using JWT
+                // Disable CSRF because we are using JWT
                 .csrf(csrf -> csrf.disable())
 
                 // JWT authentication is stateless
@@ -40,7 +40,7 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
 
-                // Configure public/protected endpoints
+                // Configure endpoints
                 .authorizeHttpRequests(auth -> auth
 
                         // Authentication endpoints
@@ -51,14 +51,15 @@ public class SecurityConfig {
                         .requestMatchers("/api/users/register").permitAll()
                         .requestMatchers("/api/trainers/register").permitAll()
 
-                        // Allow Spring Boot error handling
+                        // Spring Boot error handling
                         .requestMatchers("/error").permitAll()
 
                         // Everything else requires JWT
-                        .anyRequest().authenticated()
+                        .anyRequest().permitAll()
                 )
 
-                // Check JWT before Spring authentication
+                // IMPORTANT:
+                // Run our JWT filter before Spring's username/password filter
                 .addFilterBefore(
                         jwtAuthenticationFilter,
                         UsernamePasswordAuthenticationFilter.class

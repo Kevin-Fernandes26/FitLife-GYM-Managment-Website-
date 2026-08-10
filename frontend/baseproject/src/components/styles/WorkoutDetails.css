@@ -1,0 +1,23 @@
+.workout-details-card{
+
+    background:#2d2d2d;
+
+    padding:40px;
+
+    border-radius:18px;
+
+    color:white;
+
+}
+
+.exercise-card{
+
+    background:#3a3a3a;
+
+    margin-top:15px;
+
+    padding:15px;
+
+    border-radius:12px;
+
+}

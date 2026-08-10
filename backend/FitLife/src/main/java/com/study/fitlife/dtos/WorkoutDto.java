@@ -19,5 +19,6 @@ public class WorkoutDto {
     private Integer duration;
     private String difficulty;
     private Long trainerId;
+    private Boolean isDefault;
     private LocalDateTime createdAt;
 }

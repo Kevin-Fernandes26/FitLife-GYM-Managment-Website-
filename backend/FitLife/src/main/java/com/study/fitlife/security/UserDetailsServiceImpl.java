@@ -1,7 +1,5 @@
 package com.study.fitlife.security;
 
-import java.util.Collections;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -18,16 +16,19 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     private UserRepository userRepository;
 
     @Override
-    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+    public UserDetails loadUserByUsername(String email)
+            throws UsernameNotFoundException {
 
-        com.study.fitlife.entities.User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        com.study.fitlife.entities.User user =
+                userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                    new UsernameNotFoundException("User not found")
+                );
 
-        return new User(
-                user.getEmail(),
-                user.getPassword(),
-                Collections.emptyList());
-
+        return User.builder()
+                .username(user.getEmail())
+                .password(user.getPassword())
+                .roles(user.getRole().name())
+                .build();
     }
-
 }

@@ -1,5 +1,6 @@
 package com.study.fitlife.dtos;
 
+import com.study.fitlife.enums.Role;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
@@ -15,4 +16,5 @@ public class LoginResponse {
 
     private String firstName;
 
+    private Role role;
 }

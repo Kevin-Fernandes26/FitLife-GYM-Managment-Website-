@@ -13,6 +13,8 @@ public interface SubscriptionService {
     SubscriptionDto getSubscriptionById(Long id);
 
     List<SubscriptionDto> getSubscriptionsByUser(Long userId);
+    
+    SubscriptionDto getActiveSubscription(Long userId);
 
     void cancelSubscription(Long id);
 }

@@ -45,6 +45,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             try {
                 email = jwtUtil.extractEmail(token);
+                System.out.println("JWT Email: " + email);
             } catch (Exception e) {
                 // Invalid or expired token
                 email = null;
@@ -57,6 +58,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             UserDetails userDetails =
                     userDetailsService.loadUserByUsername(email);
+            System.out.println("Loaded User: " + userDetails.getUsername());
+            System.out.println("Authorities: " + userDetails.getAuthorities());
 
             if (jwtUtil.isTokenValid(token, userDetails.getUsername())) {
 
@@ -71,12 +74,25 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         new WebAuthenticationDetailsSource()
                                 .buildDetails(request)
                 );
+                
+                System.out.println("Token Valid: " + jwtUtil.isTokenValid(token, userDetails.getUsername()));
 
                 SecurityContextHolder.getContext()
                         .setAuthentication(authentication);
+                System.out.println("AUTH SUCCESS");
+                System.out.println("AUTH OBJECT: " +
+                        SecurityContextHolder.getContext().getAuthentication());
+
+                System.out.println("IS AUTHENTICATED: " +
+                        SecurityContextHolder.getContext().getAuthentication().isAuthenticated());
             }
         }
 
+        System.out.println("BEFORE CONTROLLER: " + request.getRequestURI());
+
         filterChain.doFilter(request, response);
+
+        System.out.println("AFTER CONTROLLER: " + request.getRequestURI()
+                + " | STATUS: " + response.getStatus());
     }
 }

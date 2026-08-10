@@ -37,5 +37,11 @@ public class Workout {
     @JoinColumn(name = "trainer_id", nullable = false)
     private Trainer trainer;
 
+    @Column(name = "is_default", nullable = false)
+    private Boolean isDefault = false;
+
     private LocalDateTime createdAt;
+    
+    @Column(name = "workout_day")
+    private String workoutDay;
 }

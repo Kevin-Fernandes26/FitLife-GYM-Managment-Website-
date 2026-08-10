@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import api from "../../api";
 
 function Login() {
@@ -33,12 +33,13 @@ function Login() {
 
       // Save login information
       localStorage.setItem("token", data.token);
-      localStorage.setItem("userId", data.userId);
-      localStorage.setItem("firstName", data.firstName);
+localStorage.setItem("userId", data.userId);
+localStorage.setItem("firstName", data.firstName);
+localStorage.setItem("role", data.role);
 
       setMessage("Login Successful!");
 
-      navigate("/");
+      navigate(data.role === "ADMIN" ? "/admin" : data.role === "TRAINER" ? "/trainer" : "/dashboard");
     } catch (error) {
       console.error(error);
 
@@ -53,9 +54,23 @@ function Login() {
   };
 
   return (
-    <div className="login-page">
-      <div className="login-container">
-        <h2>Login</h2>
+    <main className="auth-page">
+      <section className="auth-layout login-container">
+        <aside className="auth-intro">
+          <Link className="auth-brand" to="/"><span>F</span> FIT<span>LIFE</span></Link>
+          <div>
+            <p className="auth-eyebrow">Your fitness journey</p>
+            <h1>Show up for<br /><em>yourself.</em></h1>
+            <p className="auth-intro-copy">Pick up where you left off, track your progress, and keep building the habits that move you forward.</p>
+          </div>
+          <div className="auth-quote"><span>“</span><p>Discipline is choosing between what you want now and what you want most.</p></div>
+        </aside>
+
+        <div className="auth-card login-box">
+          <Link className="auth-mobile-brand" to="/"><span>F</span> FIT<span>LIFE</span></Link>
+          <p className="auth-eyebrow">Welcome back</p>
+          <h2>Sign in to FitLife</h2>
+          <p className="auth-subtitle">Enter your details to continue your journey.</p>
 
         <form onSubmit={handleSubmit}>
 
@@ -85,6 +100,12 @@ function Login() {
             />
           </div>
 
+          <div className="forgot-password">
+  <Link to="/forgot-password">
+    Forgot Password?
+  </Link>
+</div>
+
           <button type="submit" disabled={loading}>
             {loading ? "Logging in..." : "Login"}
           </button>
@@ -92,12 +113,14 @@ function Login() {
         </form>
 
         {message && (
-          <p style={{ marginTop: "15px" }}>
+          <p className="auth-message">
             {message}
           </p>
         )}
-      </div>
-    </div>
+        <p className="auth-switch">New to FitLife? <Link to="/register">Create an account</Link></p>
+        </div>
+      </section>
+    </main>
   );
 }
 

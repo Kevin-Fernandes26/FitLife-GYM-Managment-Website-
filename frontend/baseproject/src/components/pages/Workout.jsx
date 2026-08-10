@@ -1,5 +1,7 @@
-import React, { useState } from "react";
-import "../styles/Workout.css";
+import React, { useEffect, useState } from "react";
+import "../styles/workout.css";
+import { useNavigate } from "react-router-dom";
+
 import pushImg from "../../assets/push.jpg";
 import pullImg from "../../assets/pull.jpg";
 import legsImg from "../../assets/legs.jpg";
@@ -7,114 +9,148 @@ import armsImg from "../../assets/arms.jpg";
 import coreImg from "../../assets/core.jpg";
 import restImg from "../../assets/rest.jpg";
 
-function Workout() {
-  const workouts = [
-    "Push  Day ",
-    "Pull  Day ",
-    "Legs  Day ",
-    "Arms  Day ",
-    "Core  Day ",
-    "Rest And Recovery Day"
-  ];
+import {
+  getAllWorkouts,
+  getCompletedThisWeek,
+  getUserWorkoutAssignments,
+  getWorkoutById,
+  
+} from "../../api";
 
+function Workout() {
+  const navigate = useNavigate();
+
+  const [workouts, setWorkouts] = useState([]);
   const [completed, setCompleted] = useState([]);
 
-  const markDone = (workout) => {
-    if (completed.includes(workout)) {
-      setCompleted(completed.filter((w) => w !== workout));
-    } else {
-      setCompleted([...completed, workout]);
+  const userId = localStorage.getItem("userId");
+
+  // Images for each workout
+  const workoutImages = {
+  "Push Day": pushImg,
+  "Pull Day": pullImg,
+  "Leg Day": legsImg,
+  "Arms Day": armsImg,
+  "Core Day": coreImg,
+  "Recovery Day": restImg,
+};
+
+  // Fetch workouts from database
+  useEffect(() => {
+  loadData();
+}, []);
+
+  const loadData = async () => {
+  try {
+    let assignments = [];
+
+    try {
+      const assignmentResponse = await getUserWorkoutAssignments(userId);
+      assignments = assignmentResponse.data || [];
+    } catch (assignmentError) {
+      console.log("No assignment data available; loading default plans.", assignmentError);
     }
-  };
+
+    if (assignments.length > 0) {
+      const assignedWorkouts = await Promise.all(
+        assignments.map((assignment) =>
+          getWorkoutById(assignment.workoutId).then((response) => ({
+            ...response.data,
+            workoutDay: assignment.assignedDay,
+          }))
+        )
+      );
+      setWorkouts(assignedWorkouts);
+    }
+
+    if (assignments.length === 0) {
+      const workoutResponse = await getAllWorkouts();
+      setWorkouts(workoutResponse.data || []);
+    }
+
+    const historyResponse = await getCompletedThisWeek(userId);
+
+setCompleted(historyResponse.data);
+
+  } catch (error) {
+    console.log(error);
+  }
+};
+
+  // Save completed workout
+  
 
   return (
     <div className="workout-page">
+  <div className="container py-5">
 
-      {/* 🔥 DAY CARDS */}
-      <div className="container mb-4">
-        <h2 className="text-center mb-4">Weekly Workout Plan</h2>
+      <h2 className="text-center text-white mb-5">
+        Weekly Workout Plan
+      </h2>
 
-        <div className="row g-4">
+      <div className="row g-4">
+                {workouts.map((workout) => (
 
-          {/* PUSH */}
-          <div className="col-md-4">
-            <div className="day-card">
-              <img src={pushImg} alt="push" />
-              <h5>Push Day</h5>
-              <p>Bench Press, Incline, Decline, Fly's</p>
+          <div className="col-md-4" key={workout.id}>
+
+            <div
+    className="day-card h-100"
+    onClick={() => navigate(`/workout/${workout.id}`)}
+    style={{ cursor: "pointer" }}
+>
+
+              <img
+                src={workoutImages[workout.workoutName]}
+                alt={workout.workoutName}
+                className="img-fluid"
+              />
+
+              <div className="p-3">
+
+                <h4>{workout.workoutName}</h4>
+
+                <p>{workout.description}</p>
+
+                <p>
+                  <strong>Muscle:</strong> {workout.muscleGroup}
+                </p>
+
+                <p>
+                  <strong>Difficulty:</strong> {workout.difficulty}
+                </p>
+
+                <p>
+                  <strong>Duration:</strong> {workout.duration} Minutes
+                </p>
+
+                <button
+  className={
+    completed.includes(workout.id)
+      ? "btn btn-success w-100"
+      : "btn btn-warning w-100"
+  }
+  onClick={(e) => {
+    e.stopPropagation();
+    navigate(`/workout/${workout.id}`);
+  }}
+  disabled={completed.includes(workout.id)}
+>
+  {completed.includes(workout.id)
+    ? "Completed ✓"
+    : "Start Workout"}
+            </button>
+
+              </div>
+
             </div>
+
           </div>
+          
 
-          {/* PULL */}
-          <div className="col-md-4">
-            <div className="day-card">
-              <img src={pullImg} alt="pull" />
-              <h5>Pull Day</h5>
-              <p>Deadlift, Rows, Pull-ups, Lat Pulldown</p>
-            </div>
-          </div>
-
-          {/* LEGS */}
-          <div className="col-md-4">
-            <div className="day-card">
-              <img src={legsImg} alt="legs" />
-              <h5>Leg Day</h5>
-              <p>Squats, Lunges, Leg Press, Calf Raises</p>
-            </div>
-          </div>
-
-          {/* ARMS */}
-          <div className="col-md-4">
-            <div className="day-card">
-              <img src={armsImg} alt="arms" />
-              <h5>Arms Day</h5>
-              <p>Biceps Curl, Triceps Pushdown, Hammer Curl</p>
-            </div>
-          </div>
-
-          {/* CORE */}
-          <div className="col-md-4">
-            <div className="day-card">
-              <img src={coreImg} alt="core" />
-              <h5>Core Day</h5>
-              <p>Plank, Crunches, Leg Raises</p>
-            </div>
-          </div>
-
-          {/* REST */}
-          <div className="col-md-4">
-            <div className="day-card">
-              <img src={restImg} alt="rest" />
-              <h5>Rest & Recovery</h5>
-              <p>Stretching, Light Cardio, Recovery</p>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      {/* 🔥 TRACKER */}
-      <div className="workout-title">
-        <h2>Workout Tracker</h2>
-        <p>Select your daily workout and track your progress</p>
-      </div>
-
-      {workouts.map((w, index) => (
-        <div key={index} className="workout-card">
-          <span>{w}</span>
-
-          <button onClick={() => markDone(w)}>
-            {completed.includes(w) ? "Completed" : "Mark Done"}
-          </button>
-        </div>
-      ))}
-
-      <h4 className="mt-4">Completed Workouts:</h4>
-      <ul>
-        {completed.map((w, i) => (
-          <li key={i}>{w}</li>
         ))}
-      </ul>
+
+        </div>
+      </div>
 
     </div>
   );

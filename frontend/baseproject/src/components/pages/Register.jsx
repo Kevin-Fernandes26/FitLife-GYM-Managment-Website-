@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { registerUser, registerTrainer } from "../../api";
 
 function Register() {
@@ -207,8 +207,21 @@ function Register() {
   };
 
   return (
-    <div className="register-container">
-      <div className="register-wrapper">
+    <main className="auth-page">
+      <section className="auth-layout register-container">
+        <aside className="auth-intro">
+          <Link className="auth-brand" to="/"><span>F</span> FIT<span>LIFE</span></Link>
+          <div>
+            <p className="auth-eyebrow">Start today</p>
+            <h1>Build your<br /><em>best self.</em></h1>
+            <p className="auth-intro-copy">Create your profile and get a personalised home for every workout, goal, and milestone.</p>
+          </div>
+          <div className="auth-benefits"><p><span>✓</span> Personalised fitness journey</p><p><span>✓</span> Progress built around you</p><p><span>✓</span> Expert support when you need it</p></div>
+        </aside>
+        <div className="register-wrapper">
+
+        <Link className="auth-mobile-brand" to="/"><span>F</span> FIT<span>LIFE</span></Link>
+        <p className="auth-eyebrow register-eyebrow">Create your account</p>
 
         <div className="role-tabs">
           <div
@@ -234,7 +247,8 @@ function Register() {
 
         <div className="register-box">
 
-          <h2>{role} Registration</h2>
+          <h2>Join FitLife</h2>
+          <p className="auth-subtitle">{role === "Client" ? "Tell us a little about your fitness goals." : "Set up your professional trainer profile."}</p>
 
           <form onSubmit={handleSubmit}>
 
@@ -434,17 +448,13 @@ function Register() {
 
           </form>
 
-          <p>
-            Already have an account?{" "}
-            <span onClick={() => navigate("/login")}>
-              Login
-            </span>
-          </p>
+          <p className="auth-switch">Already have an account? <Link to="/login">Sign in</Link></p>
 
         </div>
 
       </div>
-    </div>
+      </section>
+    </main>
   );
 }
 

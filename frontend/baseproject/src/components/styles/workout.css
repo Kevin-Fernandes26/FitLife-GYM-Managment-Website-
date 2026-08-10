@@ -1,120 +1,108 @@
-/* PAGE */
-.workout-page {
-  padding: 40px;
-  text-align: center;
-  background: linear-gradient(
-    to bottom,
-    #f9f4ee,
-    #e0c3a3,
-    #c9a47e
-  );
-  min-height: 100vh;
+.workout-page{
+    min-height:100vh;
+    padding:60px 0;
+
+    background:
+    linear-gradient(
+        rgba(15,15,15,.92),
+        rgba(15,15,15,.92)
+    ),
+    url("https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1600&q=80");
+
+    background-size:cover;
+    background-position:center;
+    background-attachment:fixed;
 }
 
-/* TITLE */
-.workout-title {
-  margin: 30px 0;
+.workout-title{
+    text-align:center;
+    color:white;
+    margin-bottom:50px;
 }
 
-.workout-title h2 {
-  font-weight: bold;
+.workout-title h2{
+    font-size:45px;
+    font-weight:700;
 }
 
-.workout-title p {
-  color: #444;
+.day-card{
+
+    background:rgba(255,255,255,.08);
+
+    backdrop-filter:blur(12px);
+
+    border:1px solid rgba(255,255,255,.12);
+
+    border-radius:20px;
+
+    overflow:hidden;
+
+    box-shadow:0 15px 30px rgba(0,0,0,.35);
+
+    transition:.3s;
+
+    color:white;
+
+    height:100%;
 }
 
-/* ========================= */
-/* 🔥 DAY CARDS SECTION */
-/* ========================= */
+.day-card:hover{
 
-.day-card {
-  background: #fff;
-  border-radius: 12px;
-  padding: 15px;
-  text-align: center;
-  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-  transition: 0.3s;
-  height: 100%;
+    transform:translateY(-8px);
 }
 
-.day-card:hover {
-  transform: scale(1.05);
+.day-card img{
+
+    width:100%;
+
+    height:230px;
+
+    object-fit:cover;
 }
 
-.day-card img {
-  width: 100%;
-  height: 150px;   /* FIX HEIGHT */
-  object-fit: cover;
-  border-radius: 8px;
+.day-card .p-3{
+
+    padding:25px !important;
 }
 
-.day-card h5 {
-  margin-bottom: 5px;
-  font-weight: bold;
+.day-card h4{
+
+    font-weight:700;
+
+    margin-bottom:15px;
 }
 
-.day-card p {
-  font-size: 14px;
-  color: gray;
+.day-card p{
+
+    color:#ddd;
+
+    margin-bottom:10px;
 }
 
-.day-card {
-  max-width: 300px;
-  margin: auto;
+.day-card strong{
+
+    color:white;
 }
 
-/* ========================= */
-/* 💪 TRACKER SECTION */
-/* ========================= */
+.day-card button{
 
-.workout-card {
-  background: #fff;
-  margin: 15px auto;
-  padding: 15px;
-  max-width: 400px;
-  border-radius: 10px;
-  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    margin-top:15px;
 
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+    border-radius:10px;
+
+    font-weight:600;
 }
 
-.workout-card span {
-  font-weight: 500;
+.btn-success{
+
+    background:#198754 !important;
+
+    border:none;
 }
 
-/* BUTTON */
-.workout-card button {
-  padding: 6px 12px;
-  border: none;
-  background: #000;
-  color: #fff;
-  border-radius: 5px;
-  cursor: pointer;
-  transition: 0.3s;
-}
+.btn-warning{
 
-.workout-card button:hover {
-  background: #333;
-}
+    color:black !important;
 
-/* COMPLETED BUTTON */
-.workout-card button:active {
-  transform: scale(0.95);
-}
-
-/* COMPLETED LIST */
-.workout-page ul {
-  list-style: none;
-  padding: 0;
-}
-
-.workout-page ul li {
-  background: #fff;
-  margin: 5px auto;
-  padding: 8px;
-  max-width: 300px;
-  border-radius: 5px;
+    font-weight:bold;
 }

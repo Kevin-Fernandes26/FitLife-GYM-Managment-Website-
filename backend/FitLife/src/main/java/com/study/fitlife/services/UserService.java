@@ -16,4 +16,6 @@ public interface UserService {
     List<UserProjection> getAllUsers();
 
     void deleteUser(Long id);
+    
+    void promoteToAdmin(Long id);
 }

@@ -13,6 +13,7 @@ import com.study.fitlife.entities.User;
 import com.study.fitlife.repositories.MembershipRepository;
 import com.study.fitlife.repositories.SubscriptionRepository;
 import com.study.fitlife.repositories.UserRepository;
+import com.study.fitlife.services.EmailService;
 import com.study.fitlife.services.SubscriptionService;
 
 @Service
@@ -27,6 +28,28 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     @Autowired
     private MembershipRepository membershipRepository;
 
+    @Autowired
+    private EmailService emailService;
+
+
+    @Override
+    public SubscriptionDto getActiveSubscription(Long userId) {
+
+        Subscription subscription =
+                subscriptionRepository
+                        .findByUserId(userId).stream()
+                        .filter(item -> Boolean.TRUE.equals(item.getActive()))
+                        .filter(item -> !item.getEndDate().isBefore(LocalDate.now()))
+                        .findFirst().orElse(null);
+
+        if (subscription == null) {
+            return null;
+        }
+
+        return convertToDto(subscription);
+    }
+
+
     @Override
     public SubscriptionDto createSubscription(SubscriptionDto dto) {
 
@@ -34,27 +57,37 @@ public class SubscriptionServiceImpl implements SubscriptionService {
                 .orElseThrow(() ->
                         new RuntimeException("User not found"));
 
+
         Membership membership =
                 membershipRepository.findById(dto.getMembershipId())
                         .orElseThrow(() ->
                                 new RuntimeException("Membership not found"));
 
+
         Subscription subscription = new Subscription();
 
         subscription.setUser(user);
+
         subscription.setMembership(membership);
 
-        LocalDate startDate = dto.getStartDate() != null
-                ? dto.getStartDate()
-                : LocalDate.now();
+
+        LocalDate startDate =
+                dto.getStartDate() != null
+                        ? dto.getStartDate()
+                        : LocalDate.now();
 
         subscription.setStartDate(startDate);
 
-        LocalDate endDate = dto.getEndDate() != null
-                ? dto.getEndDate()
-                : startDate.plusDays(membership.getDurationInDays());
+
+        LocalDate endDate =
+                dto.getEndDate() != null
+                        ? dto.getEndDate()
+                        : startDate.plusDays(
+                                membership.getDurationInDays()
+                        );
 
         subscription.setEndDate(endDate);
+
 
         subscription.setActive(
                 dto.getActive() != null
@@ -62,9 +95,26 @@ public class SubscriptionServiceImpl implements SubscriptionService {
                         : true
         );
 
-        return convertToDto(
-                subscriptionRepository.save(subscription));
+
+        // Save subscription
+        Subscription savedSubscription =
+                subscriptionRepository.save(subscription);
+
+
+        // ==========================================
+        // SEND MEMBERSHIP UPDATE EMAIL
+        // ==========================================
+
+        emailService.sendMembershipUpdateEmail(
+                user.getEmail(),
+                user.getFirstName(),
+                membership.getMembershipName()
+        );
+
+
+        return convertToDto(savedSubscription);
     }
+
 
     @Override
     public List<SubscriptionDto> getAllSubscriptions() {
@@ -75,6 +125,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
                 .toList();
     }
 
+
     @Override
     public SubscriptionDto getSubscriptionById(Long id) {
 
@@ -82,10 +133,13 @@ public class SubscriptionServiceImpl implements SubscriptionService {
                 subscriptionRepository.findById(id)
                         .orElseThrow(() ->
                                 new RuntimeException(
-                                        "Subscription not found"));
+                                        "Subscription not found"
+                                )
+                        );
 
         return convertToDto(subscription);
     }
+
 
     @Override
     public List<SubscriptionDto> getSubscriptionsByUser(Long userId) {
@@ -96,6 +150,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
                 .toList();
     }
 
+
     @Override
     public void cancelSubscription(Long id) {
 
@@ -103,12 +158,15 @@ public class SubscriptionServiceImpl implements SubscriptionService {
                 subscriptionRepository.findById(id)
                         .orElseThrow(() ->
                                 new RuntimeException(
-                                        "Subscription not found"));
+                                        "Subscription not found"
+                                )
+                        );
 
         subscription.setActive(false);
 
         subscriptionRepository.save(subscription);
     }
+
 
     private SubscriptionDto convertToDto(
             Subscription subscription) {
@@ -117,6 +175,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
                 subscription.getId(),
                 subscription.getUser().getId(),
                 subscription.getMembership().getId(),
+                subscription.getMembership().getMembershipName(),
                 subscription.getStartDate(),
                 subscription.getEndDate(),
                 subscription.getActive()

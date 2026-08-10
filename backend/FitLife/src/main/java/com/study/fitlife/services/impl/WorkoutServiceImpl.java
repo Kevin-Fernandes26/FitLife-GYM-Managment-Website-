@@ -13,6 +13,8 @@ import com.study.fitlife.repositories.TrainerRepository;
 import com.study.fitlife.repositories.WorkoutRepository;
 import com.study.fitlife.services.WorkoutService;
 import com.study.fitlife.exceptions.ResourceNotFoundException;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 
 @Service
 public class WorkoutServiceImpl implements WorkoutService {
@@ -37,6 +39,7 @@ public class WorkoutServiceImpl implements WorkoutService {
         workout.setDuration(dto.getDuration());
         workout.setDifficulty(dto.getDifficulty());
         workout.setTrainer(trainer);
+        workout.setIsDefault(false);
         workout.setCreatedAt(LocalDateTime.now());
 
         Workout savedWorkout = workoutRepository.save(workout);
@@ -67,6 +70,16 @@ public class WorkoutServiceImpl implements WorkoutService {
     public List<WorkoutDto> getWorkoutsByTrainer(Long trainerId) {
 
         return workoutRepository.findByTrainerId(trainerId)
+                .stream()
+                .map(this::convertToDto)
+                .toList();
+    }
+
+    @Override
+    public List<WorkoutDto> getAvailableWorkoutsForTrainer(Long trainerId) {
+
+        return workoutRepository
+                .findByTrainer_IdOrIsDefaultTrue(trainerId)
                 .stream()
                 .map(this::convertToDto)
                 .toList();
@@ -105,18 +118,32 @@ public class WorkoutServiceImpl implements WorkoutService {
 
         workoutRepository.delete(workout);
     }
+    
+    @Override
+    public WorkoutDto getTodayWorkout() {
+
+        String today = LocalDate.now().getDayOfWeek().name();
+
+        Workout workout = workoutRepository
+                .findByWorkoutDay(today)
+                .orElseThrow(() -> new RuntimeException("Workout not found"));
+
+        return convertToDto(workout);
+    }
 
     private WorkoutDto convertToDto(Workout workout) {
 
-        return new WorkoutDto(
-                workout.getId(),
-                workout.getWorkoutName(),
-                workout.getDescription(),
-                workout.getMuscleGroup(),
-                workout.getDuration(),
-                workout.getDifficulty(),
-                workout.getTrainer().getId(),
-                workout.getCreatedAt()
-        );
+    	return new WorkoutDto(
+    	        workout.getId(),
+    	        workout.getWorkoutName(),
+    	        workout.getDescription(),
+    	        workout.getMuscleGroup(),
+    	        workout.getDuration(),
+    	        workout.getDifficulty(),
+    	        workout.getTrainer().getId(),
+    	        workout.getIsDefault(),
+    	        workout.getCreatedAt()
+    	);
     }
+    
 }

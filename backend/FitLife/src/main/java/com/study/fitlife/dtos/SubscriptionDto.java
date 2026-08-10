@@ -14,7 +14,7 @@ public class SubscriptionDto {
     private Long id;
     private Long userId;
     private Long membershipId;
-
+    private String membershipName;
     private LocalDate startDate;
     private LocalDate endDate;
 

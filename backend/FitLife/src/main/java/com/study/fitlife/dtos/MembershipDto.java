@@ -25,8 +25,6 @@ public class MembershipDto {
 
     private Boolean dietPlan;
 
-    private Boolean aiWorkoutRecommendation;
-
     private String imageUrl;
 
     private Boolean active;

@@ -14,7 +14,11 @@ public interface WorkoutService {
 
     List<WorkoutDto> getWorkoutsByTrainer(Long trainerId);
 
+    List<WorkoutDto> getAvailableWorkoutsForTrainer(Long trainerId);
+
     WorkoutDto updateWorkout(Long id, WorkoutDto workoutDto);
 
     void deleteWorkout(Long id);
+
+    WorkoutDto getTodayWorkout();
 }
