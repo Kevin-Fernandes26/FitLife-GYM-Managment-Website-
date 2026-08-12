@@ -8,6 +8,8 @@ import {
   getWater,
   addWater,
   getTodayWorkout,
+  getUserWorkoutAssignments,
+  getWorkoutById,
   getMyTrainerRequest,
   getAllTrainers,
   getTrainerLeaves,
@@ -80,23 +82,19 @@ function Dashboard() {
 
     try {
 
-      // Sunday = Rest Day
-      const today = new Date().getDay();
+      const userId = localStorage.getItem("userId");
+      const today = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"][new Date().getDay()];
+      const assignments = (await getUserWorkoutAssignments(userId)).data || [];
+      const todayAssignment = assignments.find((assignment) => assignment.assignedDay === today);
 
-      if (today === 0) {
-
-        setIsRestDay(true);
+      if (todayAssignment) {
+        const response = await getWorkoutById(todayAssignment.workoutId);
+        setTodayWorkout({ ...response.data, workoutDay: todayAssignment.assignedDay });
+        setIsRestDay(false);
+      } else {
         setTodayWorkout(null);
-        setTodayWorkoutLoading(false);
-
-        return;
+        setIsRestDay(true);
       }
-
-      // Monday - Saturday
-      const response = await getTodayWorkout();
-
-      setTodayWorkout(response.data);
-      setIsRestDay(false);
 
     } catch (error) {
 

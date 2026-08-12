@@ -21,19 +21,7 @@ public class MembershipAccessServiceImpl implements MembershipAccessService {
     private final TrainerRepository trainers;
     public MembershipAccessServiceImpl(UserRepository users, SubscriptionRepository subscriptions, TrainerRepository trainers) { this.users = users; this.subscriptions = subscriptions; this.trainers = trainers; }
     private User currentUser() {
-
-        Authentication auth =
-                SecurityContextHolder.getContext().getAuthentication();
-
-        System.out.println("========== CURRENT USER DEBUG ==========");
-        System.out.println("Authentication: " + auth);
-        System.out.println("Authenticated: " +
-                (auth != null && auth.isAuthenticated()));
-        System.out.println("Auth name: " +
-                (auth != null ? auth.getName() : "NULL"));
-        System.out.println("Principal: " +
-                (auth != null ? auth.getPrincipal() : "NULL"));
-        System.out.println("========================================");
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
         if (auth == null
                 || !auth.isAuthenticated()
@@ -45,30 +33,8 @@ public class MembershipAccessServiceImpl implements MembershipAccessService {
             );
         }
 
-        String email = auth.getName();
-
-        System.out.println("Looking up user by email: " + email);
-
-        User user = users.findByEmail(email)
-                .orElseThrow(() -> {
-
-                    System.out.println(
-                            "!!! USER NOT FOUND IN DATABASE: " + email
-                    );
-
-                    return new ResponseStatusException(
-                            HttpStatus.FORBIDDEN,
-                            "Active membership required."
-                    );
-                });
-
-        System.out.println(
-                "FOUND USER: ID=" + user.getId()
-                + " EMAIL=" + user.getEmail()
-                + " ROLE=" + user.getRole()
-        );
-
-        return user;
+        return users.findByEmail(auth.getName()).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.FORBIDDEN, "Authenticated user was not found."));
     }
     private Subscription activeSubscription(User user) {
         return subscriptions.findByUserId(user.getId()).stream().filter(s -> Boolean.TRUE.equals(s.getActive()) && !s.getEndDate().isBefore(LocalDate.now())).findFirst().orElse(null);
@@ -87,6 +53,10 @@ public class MembershipAccessServiceImpl implements MembershipAccessService {
         User user = currentUser(); if (staff(user)) return;
         Subscription subscription = activeSubscription(user);
         if (subscription == null || !Boolean.TRUE.equals(subscription.getMembership().getTrainerSupport())) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Trainer access requires a Standard or Premium membership.");
+    }
+    @Override public void requireTrainerOrAdmin() {
+        User user = currentUser();
+        if (!staff(user)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Trainer or administrator access required.");
     }
     @Override public void requireDietAccess() {
         User user = currentUser(); if (staff(user)) return;

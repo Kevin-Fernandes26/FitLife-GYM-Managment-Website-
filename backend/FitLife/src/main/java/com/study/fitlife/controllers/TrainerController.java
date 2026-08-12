@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import com.study.fitlife.dtos.RegisterTrainerDto;
 import com.study.fitlife.entities.Trainer;
@@ -18,7 +19,7 @@ public class TrainerController {
 
     @PostMapping("/register")
     public Trainer registerTrainer(
-            @RequestBody RegisterTrainerDto dto) {
+            @Valid @RequestBody RegisterTrainerDto dto) {
 
         return trainerService.registerTrainer(dto);
     }

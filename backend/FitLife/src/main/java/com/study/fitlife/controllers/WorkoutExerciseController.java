@@ -31,7 +31,7 @@ public class WorkoutExerciseController {
     }
 
     @PostMapping
-    public ResponseEntity<WorkoutExerciseDto> addExercise(@RequestBody WorkoutExerciseDto dto) { membershipAccess.requireGymAccess(); return ResponseEntity.ok(workoutExerciseService.addExercise(dto)); }
+    public ResponseEntity<WorkoutExerciseDto> addExercise(@RequestBody WorkoutExerciseDto dto) { membershipAccess.requireTrainerOrAdmin(); return ResponseEntity.ok(workoutExerciseService.addExercise(dto)); }
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteExercise(@PathVariable Long id) { membershipAccess.requireGymAccess(); workoutExerciseService.deleteExercise(id); return ResponseEntity.noContent().build(); }
+    public ResponseEntity<Void> deleteExercise(@PathVariable Long id) { membershipAccess.requireTrainerOrAdmin(); workoutExerciseService.deleteExercise(id); return ResponseEntity.noContent().build(); }
 }

@@ -24,7 +24,14 @@ public class TrainerRequestController {
     @Autowired private UserRepository users;
     @Autowired private TrainerRepository trainers;
     @Autowired private MembershipAccessService membershipAccess;
-    private TrainerRequestDto dto(TrainerRequest request) { return new TrainerRequestDto(request.getId(), request.getUser().getId(), request.getTrainer().getId(), request.getStatus()); }
+    private TrainerRequestDto dto(TrainerRequest request) {
+        return new TrainerRequestDto(
+                request.getId(),
+                request.getUser().getId(),
+                request.getTrainer().getId(),
+                request.getStatus(),
+                request.getUser());
+    }
 
     @PostMapping
     public TrainerRequestDto create(@RequestBody TrainerRequestDto data) {
@@ -47,16 +54,18 @@ public class TrainerRequestController {
     }
     @GetMapping("/my-members")
     public List<TrainerRequestDto> myMembers() {
-
+        membershipAccess.requireTrainerAccess();
         Long userId = membershipAccess.currentUserId();
-
-        Trainer trainer = trainers.findByUserId(userId)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.FORBIDDEN,
-                                "Trainer access required."
-                        ));
-
+        Trainer trainer = trainers.findByUserId(userId).orElse(null);
+        if (trainer == null) {
+            // An administrator is allowed to view this management list even
+            // though an administrator does not have a Trainer profile.
+            membershipAccess.requireAdmin();
+            return requests.findAll().stream()
+                    .filter(item -> "ACCEPTED".equals(item.getStatus()))
+                    .map(this::dto)
+                    .toList();
+        }
         return requests.findByTrainerId(trainer.getId())
                 .stream()
                 .filter(item -> "ACCEPTED".equals(item.getStatus()))

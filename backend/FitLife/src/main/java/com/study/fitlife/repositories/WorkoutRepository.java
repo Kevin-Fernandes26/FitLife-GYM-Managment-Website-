@@ -15,6 +15,8 @@ public interface WorkoutRepository extends JpaRepository<Workout, Long> {
 
     List<Workout> findByTrainerId(Long trainerId);
 
+    List<Workout> findByIsDefaultTrue();
+
     List<Workout> findByTrainer_IdOrIsDefaultTrue(Long trainerId);
 
     List<Workout> findByMuscleGroup(String muscleGroup);

@@ -45,6 +45,9 @@ export const getUserById = (id) =>
 export const updateUser = (id, data) =>
   API.put(`/users/${id}`, data);
 
+export const setUserActiveStatus = (id, active) =>
+  API.patch(`/users/${id}/active`, { active });
+
 export const deleteUser = (id) =>
   API.delete(`/users/${id}`);
 

@@ -6,6 +6,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+
 import com.study.fitlife.entities.User;
 import com.study.fitlife.enums.Role;
 import com.study.fitlife.exceptions.ResourceNotFoundException;
@@ -16,6 +19,8 @@ import com.study.fitlife.repositories.SubscriptionRepository;
 import com.study.fitlife.repositories.WaterIntakeRepository;
 import com.study.fitlife.repositories.WorkoutHistoryRepository;
 import com.study.fitlife.repositories.WorkoutAssignmentRepository;
+import com.study.fitlife.repositories.TrainerRequestRepository;
+import com.study.fitlife.repositories.PasswordResetTokenRepository;
 import com.study.fitlife.services.UserService;
 
 @Service
@@ -39,6 +44,15 @@ public class UserServiceImpl implements UserService {
     @Autowired
     private WorkoutAssignmentRepository workoutAssignmentRepository;
 
+    @Autowired
+    private TrainerRequestRepository trainerRequestRepository;
+
+    @Autowired
+    private PasswordResetTokenRepository passwordResetTokenRepository;
+
+    @PersistenceContext
+    private EntityManager entityManager;
+
 
     @Override
     public User registerUser(User user) {
@@ -56,9 +70,12 @@ public class UserServiceImpl implements UserService {
                         )
                 );
 
-        // ==============================
-        // PERSONAL INFORMATION
-        // ==============================
+        // The status control intentionally sends only { active }.  Handle it
+        // separately so it cannot erase required profile fields with nulls.
+        if (isStatusOnlyUpdate(user)) {
+            existingUser.setActive(user.getActive());
+            return userRepository.save(existingUser);
+        }
 
         existingUser.setFirstName(user.getFirstName());
         existingUser.setLastName(user.getLastName());
@@ -91,6 +108,14 @@ public class UserServiceImpl implements UserService {
 
 
         return userRepository.save(existingUser);
+    }
+
+    @Override
+    public User setActiveStatus(Long id, boolean active) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
+        user.setActive(active);
+        return userRepository.save(user);
     }
 
 
@@ -127,15 +152,31 @@ public class UserServiceImpl implements UserService {
         // Remove dependent records first
         // so an admin can remove a member cleanly.
 
+        trainerRequestRepository.deleteByUserId(id);
+
         workoutAssignmentRepository.deleteByUserId(id);
 
         workoutHistoryRepository.deleteByUserId(id);
+
+        // workout_log is a legacy table already present in the FitLife MySQL
+        // schema. It still has a user_id foreign key, so its rows must be
+        // removed even though it is not represented by a JPA entity.
+        entityManager.createNativeQuery("DELETE FROM workout_log WHERE user_id = :userId")
+                .setParameter("userId", id)
+                .executeUpdate();
 
         waterIntakeRepository.deleteByUserId(id);
 
         paymentRepository.deleteByUserId(id);
 
         subscriptionRepository.deleteByUserId(id);
+
+        passwordResetTokenRepository.deleteByUserId(id);
+
+        // Execute every child-row delete before deleting the user.  This is
+        // important for MySQL foreign-key checks, which otherwise can reject
+        // the parent delete while Hibernate still has child deletes queued.
+        userRepository.flush();
 
         userRepository.delete(existingUser);
     }
@@ -154,5 +195,23 @@ public class UserServiceImpl implements UserService {
         user.setRole(Role.ADMIN);
 
         userRepository.save(user);
+    }
+
+    private boolean isStatusOnlyUpdate(User user) {
+        return user.getActive() != null
+                && user.getFirstName() == null
+                && user.getLastName() == null
+                && user.getEmail() == null
+                && user.getPhone() == null
+                && user.getAge() == null
+                && user.getHeight() == null
+                && user.getWeight() == null
+                && user.getGender() == null
+                && user.getFitnessLevel() == null
+                && user.getGoal() == null
+                && user.getRole() == null
+                && user.getPassword() == null
+                && user.getProfileImage() == null
+                && user.getCreatedAt() == null;
     }
 }

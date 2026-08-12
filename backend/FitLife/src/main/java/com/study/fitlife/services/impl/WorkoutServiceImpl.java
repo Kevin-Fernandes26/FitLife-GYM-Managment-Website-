@@ -50,7 +50,9 @@ public class WorkoutServiceImpl implements WorkoutService {
     @Override
     public List<WorkoutDto> getAllWorkouts() {
 
-        return workoutRepository.findAll()
+        // Only default plans are visible in a member's unassigned workout
+        // screen. Trainer-created plans appear after an explicit assignment.
+        return workoutRepository.findByIsDefaultTrue()
                 .stream()
                 .map(this::convertToDto)
                 .toList();

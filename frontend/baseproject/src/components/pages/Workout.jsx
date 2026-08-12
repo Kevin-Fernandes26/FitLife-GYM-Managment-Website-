@@ -52,8 +52,19 @@ function Workout() {
     }
 
     if (assignments.length > 0) {
+      const dayOrder = {
+        MONDAY: 1,
+        TUESDAY: 2,
+        WEDNESDAY: 3,
+        THURSDAY: 4,
+        FRIDAY: 5,
+        SATURDAY: 6,
+        SUNDAY: 7,
+      };
       const assignedWorkouts = await Promise.all(
-        assignments.map((assignment) =>
+        [...assignments]
+          .sort((a, b) => (dayOrder[a.assignedDay] || 99) - (dayOrder[b.assignedDay] || 99))
+          .map((assignment) =>
           getWorkoutById(assignment.workoutId).then((response) => ({
             ...response.data,
             workoutDay: assignment.assignedDay,

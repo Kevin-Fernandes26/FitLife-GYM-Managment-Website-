@@ -88,6 +88,10 @@ public class AuthServiceImpl implements AuthService {
                         )
                 );
 
+        if (Boolean.FALSE.equals(user.getActive())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "This account is inactive.");
+        }
+
         if (!passwordEncoder.matches(
                 request.getPassword(),
                 user.getPassword())) {

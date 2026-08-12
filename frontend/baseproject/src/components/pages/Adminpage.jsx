@@ -10,6 +10,7 @@ import {
   updateGym,
   updateTrainer,
   updateUser,
+  setUserActiveStatus,
   deleteUser,
   promoteUserToAdmin,
   getAllMemberships,
@@ -370,9 +371,7 @@ const handleAdminProfileSave = async (e) => {
     if (!confirmed) return;
 
     try {
-      await updateUser(member.id, {
-        active: newStatus,
-      });
+      await setUserActiveStatus(member.id, newStatus);
 
       alert(
         newStatus
@@ -406,7 +405,11 @@ const handleAdminProfileSave = async (e) => {
       await loadData();
     } catch (error) {
       console.error(error);
-      alert("Unable to delete member.");
+      alert(
+        error.response?.data?.message ||
+        error.response?.data ||
+        "Unable to delete member."
+      );
     }
   };
 

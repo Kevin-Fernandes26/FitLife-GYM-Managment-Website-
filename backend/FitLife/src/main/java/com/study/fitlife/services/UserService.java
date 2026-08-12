@@ -11,6 +11,8 @@ public interface UserService {
 
     User updateUser(Long id, User user);
 
+    User setActiveStatus(Long id, boolean active);
+
     UserProjection getUserById(Long id);
 
     List<UserProjection> getAllUsers();

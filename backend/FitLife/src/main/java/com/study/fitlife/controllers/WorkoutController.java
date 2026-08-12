@@ -23,7 +23,7 @@ public class WorkoutController {
     @PostMapping
     public ResponseEntity<WorkoutDto> createWorkout(
             @RequestBody WorkoutDto workoutDto) {
-
+        membershipAccess.requireTrainerOrAdmin();
         return ResponseEntity.ok(
                 workoutService.createWorkout(workoutDto));
     }
@@ -73,7 +73,7 @@ public class WorkoutController {
     public ResponseEntity<WorkoutDto> updateWorkout(
             @PathVariable Long id,
             @RequestBody WorkoutDto workoutDto) {
-
+        membershipAccess.requireTrainerOrAdmin();
         return ResponseEntity.ok(
                 workoutService.updateWorkout(id, workoutDto));
     }
@@ -82,7 +82,7 @@ public class WorkoutController {
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteWorkout(
             @PathVariable Long id) {
-
+        membershipAccess.requireTrainerOrAdmin();
         workoutService.deleteWorkout(id);
 
         return ResponseEntity.ok(

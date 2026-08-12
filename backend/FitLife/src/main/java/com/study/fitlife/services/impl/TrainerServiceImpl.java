@@ -46,6 +46,7 @@ public class TrainerServiceImpl implements TrainerService {
         );
 
         user.setPhone(dto.getPhone());
+        user.setAge(dto.getAge());
         user.setRole(Role.TRAINER);
         user.setActive(true);
         user.setCreatedAt(LocalDateTime.now());

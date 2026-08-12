@@ -46,6 +46,8 @@ public class SecurityConfig {
                         // Authentication endpoints
                         .requestMatchers("/api/auth/register").permitAll()
                         .requestMatchers("/api/auth/login").permitAll()
+                        .requestMatchers("/api/auth/forgot-password").permitAll()
+                        .requestMatchers("/api/auth/reset-password").permitAll()
 
                         // Registration endpoints
                         .requestMatchers("/api/users/register").permitAll()
@@ -54,8 +56,17 @@ public class SecurityConfig {
                         // Spring Boot error handling
                         .requestMatchers("/error").permitAll()
 
-                        // Everything else requires JWT
-                        .anyRequest().permitAll()
+                        // Management APIs remain authenticated. Their
+                        // controller/service checks enforce ownership and
+                        // membership rules for the individual operation.
+                        .requestMatchers("/api/trainer-requests/admin").hasRole("ADMIN")
+                        .requestMatchers("/api/trainer-requests/my-members", "/api/trainer-requests/trainer/**")
+                        .hasAnyRole("TRAINER", "ADMIN")
+                        .requestMatchers("/api/users/**").authenticated()
+
+                        // Everything else requires a valid JWT; membership
+                        // access is still enforced where member features need it.
+                        .anyRequest().authenticated()
                 )
 
                 // IMPORTANT:
@@ -83,6 +94,7 @@ public class SecurityConfig {
                 "GET",
                 "POST",
                 "PUT",
+                "PATCH",
                 "DELETE",
                 "OPTIONS"
         ));

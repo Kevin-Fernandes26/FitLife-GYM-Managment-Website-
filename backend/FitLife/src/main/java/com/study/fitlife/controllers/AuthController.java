@@ -2,6 +2,7 @@ package com.study.fitlife.controllers;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import com.study.fitlife.dtos.ForgotPasswordRequest;
 import com.study.fitlife.dtos.ResetPasswordRequest;
@@ -20,7 +21,7 @@ public class AuthController {
 
     @PostMapping("/register")
     public String register(
-            @RequestBody RegisterRequest request) {
+            @Valid @RequestBody RegisterRequest request) {
 
         return authService.register(request);
     }

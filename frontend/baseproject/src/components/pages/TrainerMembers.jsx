@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import {
-    getAllUsers,
     getCompletedWorkoutCount,
     getTotalCalories,
     getWorkoutHistory,
@@ -26,23 +25,8 @@ export default function TrainerMembers() {
 
     const load = async () => {
         try {
-            const [assigned, users] = await Promise.all([
-                getMyTrainerMembers(),
-                getAllUsers()
-            ]);
-
-            const people = new Map(
-                (users.data || []).map(x => [x.id, x])
-            );
-
-            setM(
-                (assigned.data || [])
-                    .map(x => ({
-                        ...x,
-                        user: people.get(x.userId)
-                    }))
-                    .filter(x => x.user)
-            );
+            const assigned = await getMyTrainerMembers();
+            setM((assigned.data || []).filter(x => x.user));
 
         } catch (error) {
             console.error(error);

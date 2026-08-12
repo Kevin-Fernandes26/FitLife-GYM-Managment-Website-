@@ -83,8 +83,11 @@ function Register() {
       newErrors.confirmPassword = "Passwords do not match";
     }
 
+    const age = Number(formData.age);
     if (!formData.age) {
       newErrors.age = "Age is required";
+    } else if (!Number.isInteger(age) || age < 12 || age > 100) {
+      newErrors.age = "Age must be between 12 and 100";
     }
 
     if (!formData.height) {
@@ -172,6 +175,7 @@ function Register() {
           email: formData.email,
           password: formData.password,
           phone: formData.phone,
+          age: Number(formData.age),
           specialization: formData.speciality,
           yearsOfExperience: Number(formData.experience),
           qualification: "",
@@ -322,6 +326,9 @@ function Register() {
               type="number"
               name="age"
               placeholder="Age"
+              min="12"
+              max="100"
+              step="1"
               value={formData.age}
               onChange={handleChange}
             />

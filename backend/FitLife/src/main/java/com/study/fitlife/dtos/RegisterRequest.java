@@ -6,6 +6,9 @@ import com.study.fitlife.enums.Goal;
 import com.study.fitlife.enums.Role;
 
 import lombok.Data;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 
 @Data
 public class RegisterRequest {
@@ -20,6 +23,9 @@ public class RegisterRequest {
 
     private String phone;
 
+    @NotNull(message = "Age is required")
+    @Min(value = 12, message = "Age must be at least 12")
+    @Max(value = 100, message = "Age must not exceed 100")
     private Integer age;
 
     private Double height;
