@@ -72,3 +72,14 @@ frontend/baseproject/dist/
 # Environment files
 .env
 .env.*
+
+# Java compiled files
+**/bin/
+**/target/
+
+# Node dependencies
+**/node_modules/
+
+# Environment secrets
+.env
+.env.*

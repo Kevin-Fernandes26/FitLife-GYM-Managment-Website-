@@ -104,11 +104,15 @@ public class AuthServiceImpl implements AuthService {
 
         String token = jwtUtil.generateToken(user.getEmail());
 
-        // Login email
-        emailService.sendLoginEmail(
-                user.getEmail(),
-                user.getFirstName()
-        );
+     // Login email - don't block authentication if email fails
+        try {
+            emailService.sendLoginEmail(
+                    user.getEmail(),
+                    user.getFirstName()
+            );
+        } catch (Exception e) {
+            System.err.println("Login email failed: " + e.getMessage());
+        }
 
         return new LoginResponse(
                 token,
